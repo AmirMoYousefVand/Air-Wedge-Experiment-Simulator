@@ -1,22 +1,61 @@
 # Air Wedge Experiment Simulator
 
-Offline Windows desktop simulator for the CFU Virtual Laboratory. Switch between English and Persian in the window header. The microscope, optical bench, intensity and wave views, measurements, calculations and presentation share one experiment state.
+Use interference fringes to measure a spacer and explore the optical flatness of two plates.
 
-شبیه‌ساز رومیزی آزمایشگاه مجازی دانشگاه فرهنگیان. زبان فارسی و انگلیسی از سربرگ انتخاب می‌شوند. برای ثبت داده، مرتبهٔ تاریک را انتخاب کنید، تار چلیپایی را به محل موردنظر ببرید و خواندهٔ ورنیه را ثبت کنید.
+[Windows download](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/latest) · [Release notes](RELEASE_NOTES.md) · [فارسی](#راهنمای-فارسی) · [Issues](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/issues)
 
-## Run and verify
+![Air Wedge Experiment Simulator desktop interface](docs/preview.png)
+
+## Download and run
+
+1. Get [`Air_Wedge_Experiment_Simulator.exe`](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/download/v1.0.0/Air_Wedge_Experiment_Simulator.exe) from [Releases](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/latest).
+2. Run it on Windows x64. The standalone build includes its Python runtime.
+3. Switch languages from the window header, or open it from the [CFU laboratory](https://github.com/AmirMoYousefVand/Virtual-Physics-Laboratory).
+
+## Features
+
+- **Adjustable optical wedge** · Set spacer thickness, plate length, light source, film medium, and surface defect.
+- **Interactive bench and eyepiece** · Move the microscope, inspect bright and dark fringes, and record positions with a vernier.
+- **Measurements and lessons** · Fit fringe spacing, estimate spacer thickness, export CSV, and explore thin-film phase reversal.
+
+English and Persian are available in the app, with a mirrored layout for Persian.
+
+## Run from source
+
+Use Python 3.11 or later on Windows.
 
 ```powershell
 python -m pip install -r requirements.txt
 python main.py
 python -m unittest -v test_film
-python -m PyInstaller --noconfirm Air_Wedge_Experiment_Simulator.spec
 ```
 
-The frozen executable is dist/Air_Wedge_Experiment_Simulator.exe. The original HTML prototype is included as the feature reference.
+To generate the standalone executable, install PyInstaller and run `python -m PyInstaller --noconfirm Air_Wedge_Experiment_Simulator.spec`. The build output is in `dist/`.
 
-## Optical model
+## راهنمای فارسی
 
-The simulation assumes normal incidence, a thin film, and one relative phase reversal in the reflected beams. The display uses normalized intensity and a lower transmission contrast to represent its strong direct beam. White light combines sampled visible wavelengths and uses 550 nm as the reference for selecting orders. Readings are quantized to 1 μm, so fit estimates reflect instrument precision. The Newton model uses the exact lens sagitta in the eyepiece and the standard small-sagitta equation in the lab analysis.
+<div dir="rtl" lang="fa">
 
-[Thin-film interference and Newton’s rings](https://mochizuki-tus.github.io/UnivPhys_Textbook_EN/ch16_interference.html) · [Optics II, air wedge and fringe width](https://nou.edu.ng/coursewarecontent/PHY%20306.pdf#page=63)
+**شبیه‌ساز آزمایش گوه هوا**
+
+از نوارهای تداخلی برای اندازه‌گیری ضخامت فاصله‌گذار و بررسی تختی دو تیغه استفاده کنید.
+
+گوهٔ قابل تنظیم، چشمی و ورنیه، عیب سطح، برازش فاصلهٔ نوارها، برآورد ضخامت، خروجی CSV و آموزش تعاملی.
+
+فایل [`Air_Wedge_Experiment_Simulator.exe`](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/download/v1.0.0/Air_Wedge_Experiment_Simulator.exe) را از Releases دریافت کنید و در ویندوز ۶۴ بیتی اجرا کنید. زبان از سربرگ برنامه تغییر می‌کند.
+
+کد برنامه تحت [مجوز MIT](LICENSE) منتشر شده است.
+
+</div>
+
+## License and credits
+
+The application code is licensed under the [MIT License](LICENSE). The bundled fonts use the SIL Open Font License 1.1. See [Vazirmatn](assets/fonts/Vazirmatn-OFL.txt) and [Space Grotesk](assets/fonts/SpaceGrotesk-OFL.txt).
+
+
+## Contributors and contact
+
+Maintainer · **Amir Mohammad Yousefvand**, Farhangian University, Shahid Bahonar Campus, Arak.
+Release engineering, interface refinements, verification and documentation assistance · **OpenAI Codex**.
+
+Use [GitHub Issues](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/issues) for bugs, questions, and feedback.
