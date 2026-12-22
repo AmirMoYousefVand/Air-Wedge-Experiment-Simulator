@@ -1,17 +1,14 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>آزمایشگاه اپتیک موجی: آزمایش گوه هوا | Air Wedge Interference Lab</title>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="web-assets/legacy-utilities.css">
     <!-- Google Font: Vazirmatn -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="web-assets/fontawesome/css/legacy-icons.css">
 
     <!-- MathJax v3 Configuration -->
     <script>
@@ -30,27 +27,9 @@
             }
         };
     </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script id="MathJax-script" async src="web-assets/mathjax/tex-mml-chtml.js"></script>
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Vazirmatn', 'sans-serif']
-                    },
-                    colors: {
-                        slate: {
-                            850: '#152033',
-                            900: '#0f172a',
-                            950: '#080d1a'
-                        }
-                    }
-                }
-            }
-        };
-    </script>
+    
 
     <style>
         * {
@@ -222,8 +201,11 @@
             user-select: none;
         }
     </style>
+    <link rel="icon" href="web-assets/identity.ico">
+    <link rel="stylesheet" href="web-assets/legacy-fixes.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-slate-950">
+<div class="legacy-nav" aria-label="نسخه‌های کارگاه"><a href="./?lang=fa" target="_top">کارگاه دوزبانه</a> <a href="./?lang=en" target="_top" lang="en">English workbench</a></div><script>if(window.self!==window.top)document.documentElement.classList.add("in-workbench");</script>
 
     <!-- ======================================================================= -->
     <!-- TOP STICKY HEADER & 5-TAB NAVIGATION BAR                                -->
@@ -348,7 +330,7 @@
     </header>
 
     <!-- Custom Toast Notification -->
-    <div id="toastNotification" class="fixed bottom-5 left-5 z-[100] hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div id="toastNotification" role="status" aria-live="polite" class="fixed bottom-5 left-5 z-[100] hidden transform transition-all duration-300 translate-y-2 opacity-0">
         <div class="bg-slate-800/95 border border-sky-400/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
             <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
             <span id="toastMessage" class="text-xs sm:text-sm font-medium"></span>
@@ -1528,7 +1510,7 @@
             <span>شبیه‌ساز آزمایشگاه اپتیک موجی — آزمایش گوه هوا</span>
             <span>ساخته شده توسط امیرمحمد یوسفوند 🏎❤️</span>
         </div>
-    </footer>
+    <a href="https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator" target="_blank" rel="noopener">مخزن پروژه در گیت‌هاب</a></footer>
 
     <!-- ======================================================================= -->
     <!-- CLEAN, BUG-FREE JAVASCRIPT ENGINE                                       -->
@@ -1641,7 +1623,26 @@
             function getDarkFringePositionMm(m) {
                 const betaMm = getTheoreticalBetaMm();
                 const offset = state.mode === 'reflected' ? m : (m - 0.5);
-                return -4.0 + offset * betaMm;
+                const ideal = -4.0 + offset * betaMm;
+                if (offset < 0) return null;
+                if (state.surfaceDefect === 'none') return ideal;
+                const wavelength = state.isWhiteLight ? 550.0 : state.wavelengthNm;
+                const target = offset * wavelength / (2 * state.refractiveIndex);
+                let nearest = null;
+                const steps = 2048;
+                const width = 8 / steps;
+                let previous = getFilmThicknessNm(-4, 0) - target;
+                for (let i = 1; i <= steps; i++) {
+                    const x = -4 + i * width;
+                    const value = getFilmThicknessNm(x, 0) - target;
+                    const root = Math.abs(value) < 1e-8 ? x :
+                        previous * value < 0 ? x - width * value / (value - previous) : null;
+                    if (root !== null && (nearest === null || Math.abs(root - ideal) < Math.abs(nearest - ideal))) {
+                        nearest = root;
+                    }
+                    previous = value;
+                }
+                return nearest;
             }
 
             function getEyepieceViewWindow() {
@@ -1690,7 +1691,8 @@
                 for (let m = 1; m <= 10; m++) {
                     // Deterministic tiny lab noise based on m so numbers stay stable during slider drags
                     const jitter = Math.sin(m * 12.9898) * 0.0012;
-                    state.labData[m] = getDarkFringePositionMm(m) + jitter;
+                    const x = getDarkFringePositionMm(m);
+                    state.labData[m] = x === null || Math.abs(x) > 4 ? null : x + jitter;
                 }
                 updateFullscreenStatus();
                 if (state.activeTab === 'tab-data') renderLabTableAndRegression();
@@ -1718,7 +1720,7 @@
                 if (state.surfaceDefect !== 'none') {
                     const dx = x_mm;
                     const dy = (y_norm || 0) * (3.2 / state.eyepieceZoom);
-                    const sigma = 1.05 / Math.sqrt(state.eyepieceZoom);
+                    const sigma = 1.05;
                     const sign = state.surfaceDefect === 'concave' ? 1.0 : -1.0;
                     t_nm += sign * 420.0 * Math.exp(-(dx * dx + dy * dy) / (2.0 * sigma * sigma));
                 }
@@ -3563,10 +3565,7 @@
                 const sel = document.getElementById('simOrderSelect');
                 const m = sel ? parseInt(sel.value, 10) : 1;
                 const targetX = getDarkFringePositionMm(m);
-                if (targetX > 4.0) {
-                    state.micrometerXmm = 4.0;
-                    ensureReticleInView();
-                    renderAllVisible();
+                if (targetX === null || Math.abs(targetX) > 4.0) {
                     showToast('\u0641\u0631\u06cc\u0632 \u0645\u0631\u062a\u0628\u0647 \u0645\u0648\u0631\u062f \u0646\u0638\u0631 \u062e\u0627\u0631\u062c \u0627\u0632 \u0645\u062d\u062f\u0648\u062f\u0647 \u062f\u06cc\u062f (\u06f4\u00b1 \u0645\u06cc\u0644\u06cc\u200c\u0645\u062a\u0631) \u0627\u0633\u062a.', 'fa-triangle-exclamation text-amber-400');
                     return;
                 }
@@ -3588,16 +3587,17 @@
                 updateDetailedCalculations();
             };
 
-            window.autoPopulateLabData = function () {
+            window.autoPopulateLabData = function (quiet = false) {
                 state.labDataIsAuto = true;
                 for (let m = 1; m <= 10; m++) {
                     const jitter = (Math.random() - 0.5) * 0.003;
-                    state.labData[m] = getDarkFringePositionMm(m) + jitter;
+                    const x = getDarkFringePositionMm(m);
+                    state.labData[m] = x === null || Math.abs(x) > 4 ? null : x + jitter;
                 }
                 updateFullscreenStatus();
                 renderLabTableAndRegression();
                 updateDetailedCalculations();
-                showToast('\u0647\u0645\u06af\u0627\u0645\u200c\u0633\u0627\u0632\u06cc \u0632\u0646\u062f\u0647 (\u062e\u0648\u062f\u06a9\u0627\u0631)');
+                if (!quiet) showToast('\u0647\u0645\u06af\u0627\u0645\u200c\u0633\u0627\u0632\u06cc \u0632\u0646\u062f\u0647 (\u062e\u0648\u062f\u06a9\u0627\u0631)');
             };
 window.clearLabData = function () {
                 state.labDataIsAuto = false;
@@ -3997,7 +3997,7 @@ window.clearLabData = function () {
                 });
 
                 // Initial populate & render
-                window.autoPopulateLabData();
+                window.autoPopulateLabData(true);
                 initSlideIndicators();
                 window.setSlide5Step(1);
                 renderAllVisible();

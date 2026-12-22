@@ -1,61 +1,99 @@
 # Air Wedge Experiment Simulator
 
-Use interference fringes to measure a spacer and explore the optical flatness of two plates.
+[Open in browser](https://amirmoyousefvand.github.io/Air-Wedge-Experiment-Simulator/?lang=en) · [Windows releases](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases) · [فارسی](README-fa.md) · [Release guide](RELEASE_NOTES.md)
 
-[Windows download](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/latest) · [Release notes](RELEASE_NOTES.md) · [فارسی](#راهنمای-فارسی) · [Issues](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/issues)
+An interactive equal-thickness interference lab. Observe fringes between tilted plates, estimate a spacer thickness from microscope readings, and see how local optical flatness defects distort the pattern.
 
-![Air Wedge Experiment Simulator desktop interface](docs/preview.png)
+![Browser workbench screenshot](docs/web-en.png)
 
-## Download and run
+Desktop preview · [PNG](docs/preview.png)
 
-1. Get [`Air_Wedge_Experiment_Simulator.exe`](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/download/v1.0.0/Air_Wedge_Experiment_Simulator.exe) from [Releases](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/latest).
-2. Run it on Windows x64. The standalone build includes its Python runtime.
-3. Switch languages from the window header, or open it from the [CFU laboratory](https://github.com/AmirMoYousefVand/Virtual-Physics-Laboratory).
+- [Start using the laboratory](#start-using-the-laboratory)
+- [Capabilities](#capabilities)
+- [How the model works](#how-the-model-works)
+- [Suggested lab procedure](#suggested-lab-procedure)
+- [Source and build](#source-and-build)
+- [License and assets](#license-and-assets)
+- [Contributors](#contributors)
+- [Support and repository](#support-and-repository)
 
-## Features
+## Start using the laboratory
 
-- **Adjustable optical wedge** · Set spacer thickness, plate length, light source, film medium, and surface defect.
-- **Interactive bench and eyepiece** · Move the microscope, inspect bright and dark fringes, and record positions with a vernier.
-- **Measurements and lessons** · Fit fringe spacing, estimate spacer thickness, export CSV, and explore thin-film phase reversal.
+### Browser
 
-English and Persian are available in the app, with a mirrored layout for Persian.
+The static site runs directly in a current browser with no installation. It adapts to phones, tablets and desktops in portrait and landscape. Use the language control for Persian RTL or English LTR. Drag the marked schematic controls by touch or mouse, or use the corresponding keyboard and numeric inputs.
 
-## Run from source
+Open the [Classic Persian tab](https://amirmoyousefvand.github.io/Air-Wedge-Experiment-Simulator/?lang=en&view=classic) to use the original experiment, instruments, measurements and lessons directly within the browser workbench. The [full-page original](https://amirmoyousefvand.github.io/Air-Wedge-Experiment-Simulator/air-wedge.html) is also available.
 
-Use Python 3.11 or later on Windows.
+For development or offline review, run `python -m http.server 8000 --directory docs` · [localhost:8000](http://localhost:8000/)
+
+
+### Windows
+
+Download [`Air_Wedge_Experiment_Simulator.exe`](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/download/v1.0.0/Air_Wedge_Experiment_Simulator.exe) · [v1.0.0](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/tag/v1.0.0)
+
+Run the downloaded EXE on 64-bit Windows. The portable build includes its runtime.
+
+## Capabilities
+- **Optics.** Plate length and spacer thickness, adjustable wavelength and refractive index, sampled white-light fringes, and reflection/transmission modes.
+- **Apparatus.** Adjustable spacer, plate length, source and scanning microscope with touch or mouse manipulation on the schematic and numerical alternatives.
+- **Eyepiece and instruments.** Crosshair, zoom, enlarged view, vernier and a minimum finder. View the center-line intensity and relative phase of the interfering components.
+- **Flatness.** Add a localized bump or depression, inspect distorted contours or multiple crossings, and compare a run against the ideal linear wedge.
+- **Measurement.** Record indexed fringe positions, generate practice rows, fit position against order, compare paired differences and save CSV.
+- **Teaching.** Guided setup, applications, uncertainty and optical flatness. The original Persian HTML keeps its simulation, wave/bench, lab data, calculations and theory tabs plus article and slide activities.
+
+Desktop spacer presets include foil, hair, paper and copper wire. Its six tabs cover the microscope, apparatus, intensity and waves, measurements, calculations and presentation. Lab fits work best with multiple well-separated orders recorded at one geometry.
+
+
+
+
+## How the model works
+
+Two plates meet at $x=0$; at $x=L$ a spacer holds them apart by $d$. In the ideal wedge $t(x)=dx/L$ and $	heta=rctan(d/L)$. One relative reflection phase inversion gives dark reflected fringes at $2nt=m\lambda_0$, separated by $eta=\lambda_0L/(2nd)$. The fitted slope of position versus order is $eta$. With known $\lambda_0,L,n$ it gives $d$, or with known $d$ it gives the wavelength.
+
+An added localized thickness perturbation changes equal-thickness contours. The model uses a Gaussian bump/depression and chooses the center-line minimum near the ideal order when there are multiple candidates. A fit across visibly distorted fringes need not recover the true spacer. The wave demonstration uses normally incident beams and displayed intensities are normalized.
+
+[Interference in thin films](https://openstax.org/books/university-physics-volume-3/pages/3-5-interference-in-thin-films)
+
+
+## Suggested lab procedure
+
+Choose reflected light, enter the wavelength and plate length, then record several dark orders across the field. Fit the slope and compare your estimate with the spacer setting. Repeat on the same geometry with a local defect to see how the measurements and residuals change.
+
+## Source and build
+
+`physics/film.py` implements wedge geometry, the thickness perturbation, minimum search and regression. `ui/` handles rendering, input and lessons. `docs/air-wedge.html` is the renamed and adapted original Pages workbench.
+
+Use Python 3.11 with Tk available. These commands install the listed dependencies in a local virtual environment:
 
 ```powershell
-python -m pip install -r requirements.txt
-python main.py
-python -m unittest -v test_film
+git clone https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator.git
+cd Air-Wedge-Experiment-Simulator
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py
+.venv\Scripts\python -m unittest -v test_film
 ```
 
-To generate the standalone executable, install PyInstaller and run `python -m PyInstaller --noconfirm Air_Wedge_Experiment_Simulator.spec`. The build output is in `dist/`.
+To rebuild the Windows executable:
 
-## راهنمای فارسی
+```powershell
+.venv\Scripts\python -m pip install pyinstaller
+.venv\Scripts\python -m PyInstaller --noconfirm Air_Wedge_Experiment_Simulator.spec
+```
 
-<div dir="rtl" lang="fa">
-
-**شبیه‌ساز آزمایش گوه هوا**
-
-از نوارهای تداخلی برای اندازه‌گیری ضخامت فاصله‌گذار و بررسی تختی دو تیغه استفاده کنید.
-
-گوهٔ قابل تنظیم، چشمی و ورنیه، عیب سطح، برازش فاصلهٔ نوارها، برآورد ضخامت، خروجی CSV و آموزش تعاملی.
-
-فایل [`Air_Wedge_Experiment_Simulator.exe`](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/releases/download/v1.0.0/Air_Wedge_Experiment_Simulator.exe) را از Releases دریافت کنید و در ویندوز ۶۴ بیتی اجرا کنید. زبان از سربرگ برنامه تغییر می‌کند.
-
-کد برنامه تحت [مجوز MIT](LICENSE) منتشر شده است.
-
-</div>
-
-## License and credits
-
-The application code is licensed under the [MIT License](LICENSE). The bundled fonts use the SIL Open Font License 1.1. See [Vazirmatn](assets/fonts/Vazirmatn-OFL.txt) and [Space Grotesk](assets/fonts/SpaceGrotesk-OFL.txt).
+Output files are placed under `dist/`.
 
 
-## Contributors and contact
+## License and assets
 
-Maintainer · **Amir Mohammad Yousefvand**, Farhangian University, Shahid Bahonar Campus, Arak.
-Release engineering, interface refinements, verification and documentation assistance · **OpenAI Codex**.
+The application code is distributed under the [MIT License](LICENSE). Vazirmatn and Space Grotesk are distributed under the SIL Open Font License 1.1. Browser dependencies retain their notices under `docs/web-assets/`.
 
-Use [GitHub Issues](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/issues) for bugs, questions, and feedback.
+## Contributors
+
+- **Amir Mohammad Yousefvand** — project author and maintainer.
+- **OpenAI Codex** — web implementation, documentation and verification assistance.
+
+## Support and repository
+
+Use [GitHub Issues](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator/issues) to provide reproduction steps, locale, OS/browser version, viewport size and expected behavior. [Project repository](https://github.com/AmirMoYousefVand/Air-Wedge-Experiment-Simulator)
